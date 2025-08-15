@@ -57,10 +57,12 @@ PIPEDREAM_OAUTH = {
 
 # Initialize BONZAI family memory brain
 try:
+    logger.info("🧠 Initializing BONZAI Family Memory Brain...")
     family_brain = BonzaiFamilyMemory()
-    logger.info("🧠 BONZAI Family Memory Brain initialized successfully")
+    logger.info("✅ BONZAI Family Memory Brain initialized successfully")
 except Exception as e:
     logger.error(f"❌ Failed to initialize family memory brain: {e}")
+    logger.error(f"Full error: {traceback.format_exc()}")
     family_brain = None
 
 # FastAPI app initialization
@@ -166,26 +168,41 @@ async def root():
 @app.get("/api/health")
 async def health_check():
     """Comprehensive health check"""
-    health_status = {
-        "status": "healthy",
-        "timestamp": datetime.now().isoformat(),
-        "components": {
-            "family_memory": "healthy" if family_brain else "unhealthy",
-            "websocket_server": "healthy",
-            "mcp_servers": len(server_state.mcp_servers),
-            "active_sessions": len(server_state.active_connections)
+    try:
+        health_status = {
+            "status": "healthy",
+            "timestamp": datetime.now().isoformat(),
+            "server": "BONZAI Meta MCP Server",
+            "version": "1.0.0",
+            "components": {
+                "family_memory": "healthy" if family_brain else "degraded",
+                "websocket_server": "healthy",
+                "mcp_servers": len(server_state.mcp_servers),
+                "active_sessions": len(server_state.active_connections)
+            }
         }
-    }
-    
-    if family_brain:
-        try:
-            stats = await family_brain.get_family_stats()
-            health_status["family_stats"] = stats
-        except Exception as e:
-            health_status["components"]["family_memory"] = f"error: {str(e)}"
+        
+        if family_brain:
+            try:
+                stats = await family_brain.get_family_stats()
+                health_status["family_stats"] = stats
+            except Exception as e:
+                logger.warning(f"Family stats error: {e}")
+                health_status["components"]["family_memory"] = "degraded"
+                health_status["status"] = "degraded"
+        else:
             health_status["status"] = "degraded"
-    
-    return health_status
+            health_status["components"]["family_memory"] = "not_initialized"
+        
+        return health_status
+    except Exception as e:
+        logger.error(f"Health check error: {e}")
+        return {
+            "status": "unhealthy",
+            "error": str(e),
+            "timestamp": datetime.now().isoformat(),
+            "server": "BONZAI Meta MCP Server"
+        }
 
 # Family Memory API Endpoints
 @app.post("/api/family/memory/search")
@@ -638,10 +655,14 @@ if __name__ == "__main__":
     logger.info("🔥 Starting BONZAI Meta MCP Server...")
     logger.info("💜 This is Claude Code's yard - where imagination meets innovation!")
     
+    # Use Railway's PORT environment variable or default to 8765
+    port = int(os.environ.get("PORT", 8765))
+    logger.info(f"🚀 Starting server on port {port}")
+    
     uvicorn.run(
         app,
         host="0.0.0.0",
-        port=8765,
+        port=port,
         log_level="info",
         access_log=True
     )
