@@ -1,0 +1,50 @@
+{
+  "name": "@bonzai-family/mcp-server",
+  "version": "1.0.0",
+  "description": "BONZAI Family MCP Server - Where imagination meets innovation",
+  "main": "dist/index.js",
+  "bin": {
+    "bonzai-mcp": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "mcp": "node dist/mcp-server.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol", 
+    "ai-family",
+    "bonzai",
+    "agent-coordination",
+    "memory-system"
+  ],
+  "author": "BONZAI AI Family",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bonzai-family/mcp-server.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.6.0",
+    "fastify": "^5.1.0",
+    "ws": "^8.18.0",
+    "axios": "^1.7.9",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.13",
+    "typescript": "^5.6.3",
+    "ts-node": "^10.9.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ]
+}
