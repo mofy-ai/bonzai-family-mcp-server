@@ -27,7 +27,7 @@
     "url": "https://github.com/bonzai-family/mcp-server.git"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^0.6.0",
+    "@modelcontextprotocol/sdk": "^1.24.0",
     "fastify": "^5.1.0",
     "ws": "^8.18.0",
     "axios": "^1.7.9",
